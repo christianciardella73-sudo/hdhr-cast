@@ -376,20 +376,23 @@ function disegnaLista() {
 }
 
 /* ---------------- tasti del telecomando del televisore ---------------- */
-document.addEventListener('keydown', e => {
-  const k = e.key;
+/** Un tasto del telecomando (del televisore o del telefono). true = usato. */
+function tasto(k) {
   if (listaAperta()) {
     clearTimeout(apriLista.t); apriLista.t = setTimeout(() => apriLista(false), 12000);
     if (k === 'ArrowUp') selLista = (selLista - 1 + cfg.canali.length) % cfg.canali.length;
     else if (k === 'ArrowDown') selLista = (selLista + 1) % cfg.canali.length;
     else if (k === 'Enter') { apriLista(false); if (selLista !== attuale) vai(selLista); }
     else if (k === 'Escape' || k === 'Backspace' || k === 'GoBack' || k === 'BrowserBack' || k === 'ArrowLeft') apriLista(false);
-    else return;
-    disegnaLista(); e.preventDefault(); return;
+    else return false;
+    disegnaLista(); return true;
   }
   switch (k) {
-    case 'ArrowUp': case 'ChannelUp': case 'PageUp': vai(attuale + 1); break;
-    case 'ArrowDown': case 'ChannelDown': case 'PageDown': vai(attuale - 1); break;
+    // freccia su = canale precedente, giu' = successivo (come scorrere un elenco); CH+ / CH- restano avanti / indietro
+    case 'ArrowUp': vai(attuale - 1); break;
+    case 'ArrowDown': vai(attuale + 1); break;
+    case 'ChannelUp': case 'PageUp': vai(attuale + 1); break;
+    case 'ChannelDown': case 'PageDown': vai(attuale - 1); break;
     case 'Enter': case 'ArrowRight': apriLista(true); break;
     case 'ArrowLeft': case 'Info': mostraBanner(true); break;
     case 'MediaPlayPause': case ' ': pausa(); break;
@@ -397,10 +400,11 @@ document.addEventListener('keydown', e => {
     case 'MediaPause': if (!video.paused) pausa(); break;
     case 'MediaFastForward': case 'MediaTrackNext': salta(30); break;
     case 'MediaRewind': case 'MediaTrackPrevious': salta(-30); break;
-    default: return;
+    default: return false;
   }
-  e.preventDefault();
-});
+  return true;
+}
+document.addEventListener('keydown', e => { if (tasto(e.key)) e.preventDefault(); });
 
 function pausa() {
   if (video.paused) video.play().catch(() => {}); else video.pause();
@@ -431,13 +435,15 @@ function gestisci(m) {
     case 'salta': salta(m.s || 0); break;
     case 'anticipo': cambiaAnticipo(m.ms || 0, true); break;
     case 'info': mostraBanner(true); break;
+    case 'tasto': tasto(m.k); break;
     case 'stato': stato(); break;
   }
 }
 function cambiaAnticipo(ms, mostra) {
-  const vecchio = anticipo; anticipo = Math.max(0, Math.min(5000, ms));
+  // positivo = audio prima del video, negativo = audio dopo (televisori con il video in ritardo, come il MIRA)
+  const vecchio = anticipo; anticipo = Math.max(-3000, Math.min(5000, ms));
   if (lettore) lettore.anticipo(vecchio, anticipo);
-  if (mostra) avviso('♪ Audio anticipato di ' + anticipo + ' ms', 2000);
+  if (mostra) avviso('♪ Audio ' + (anticipo === 0 ? 'in pari' : anticipo > 0 ? anticipo + ' ms prima' : (-anticipo) + ' ms dopo'), 2000);
   stato();
 }
 
