@@ -232,7 +232,11 @@ class Lettore {
         if (tr.scorta() > 20 && !video.paused) { await attendi(400); continue; }
         if (tr.scorta() > 40) { await attendi(400); continue; }
         const i = tr.prossimo++;
+        const t0s = performance.now();
         const dati = await this.scarica(tr.base + tr.pezzi[i].uri);
+        // statistiche di scaricamento (ogni 20 pezzi): tempo medio e velocita'
+        tr.ms = (tr.ms || 0) + performance.now() - t0s; tr.byte = (tr.byte || 0) + dati.byteLength; tr.n = (tr.n || 0) + 1;
+        if (tr.n === 20) { log(tr.tipo, 'pezzo medio', Math.round(tr.ms / 20) + ' ms', (tr.byte * 8 / tr.ms / 1000).toFixed(1) + ' Mbit/s', 'scorta', tr.scorta().toFixed(1) + ' s'); tr.ms = tr.byte = tr.n = 0; }
         if (this.fermo) return;
         if (tr.riparti != null) continue;      // anticipo cambiato durante lo scaricamento: si riparte dal pezzo giusto
         await tr.aggiungi(dati);
@@ -410,6 +414,7 @@ function pausa() {
   if (video.paused) video.play().catch(() => {}); else video.pause();
 }
 function salta(s) { if (lettore) { lettore.salta(s); avviso((s > 0 ? '⏩ +' : '⏪ ') + s + ' s', 1500); } }
+video.addEventListener('waiting', () => { if (lettore && lettore.v) log('fermo: scorta video', lettore.v.scorta().toFixed(2), 'audio', lettore.a.scorta().toFixed(2), 't', video.currentTime.toFixed(1)); });
 video.addEventListener('pause', () => { $('pausa').style.display = 'block'; stato(); });
 video.addEventListener('play', () => { $('pausa').style.display = 'none'; stato(); });
 
