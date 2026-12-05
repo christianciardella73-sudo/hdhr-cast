@@ -43,18 +43,18 @@
   #banner .img { width: 16vw; height: 9vw; max-height: 14vh; border-radius: 1.2vh; object-fit: cover; flex: none; }
   #banner .ora { font-size: 3vh; color: var(--tenue); flex: none; align-self: flex-start; }
 
-  #lista { position: fixed; top: 0; bottom: 0; left: 0; width: 34vw; background: var(--fondo);
+  #lista { position: fixed; top: 0; bottom: 0; right: 0; width: 34vw; background: var(--fondo);
     display: none; flex-direction: column; }
   #lista.su { display: flex; }
   #lista h2 { margin: 0; padding: 4vh 2.4vw 2vh; font-size: 3vh; font-weight: 600; color: var(--tenue); }
   #voci { flex: 1; overflow: hidden; position: relative; }
-  .voce { display: flex; align-items: center; gap: 1.2vw; padding: 1.3vh 2.4vw; border-left: .6vh solid transparent; }
+  .voce { display: flex; align-items: center; gap: 1.2vw; padding: 1.3vh 2.4vw; border-right: .6vh solid transparent; }
   .voce img { width: 5.5vw; height: 4.5vh; object-fit: contain; flex: none; }
   .voce .n { font-size: 2.6vh; font-weight: 700; width: 3.4vw; color: var(--tenue); flex: none; }
   .voce .t { min-width: 0; }
   .voce .a { font-size: 2.6vh; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .voce .b { font-size: 2vh; color: var(--tenue); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .voce.sel { background: rgba(76,141,255,.28); border-left-color: var(--blu); }
+  .voce.sel { background: rgba(76,141,255,.28); border-right-color: var(--blu); }
   .voce.att .n { color: var(--blu); }
 
   #avviso { position: fixed; top: 5vh; right: 4vw; background: var(--fondo); border-radius: 1.4vh; padding: 1.4vh 2vw; font-size: 2.6vh;
@@ -383,7 +383,7 @@ function tasto(k) {
     if (k === 'ArrowUp') selLista = (selLista - 1 + cfg.canali.length) % cfg.canali.length;
     else if (k === 'ArrowDown') selLista = (selLista + 1) % cfg.canali.length;
     else if (k === 'Enter') { apriLista(false); if (selLista !== attuale) vai(selLista); }
-    else if (k === 'Escape' || k === 'Backspace' || k === 'GoBack' || k === 'BrowserBack' || k === 'ArrowLeft') apriLista(false);
+    else if (k === 'Escape' || k === 'Backspace' || k === 'GoBack' || k === 'BrowserBack' || k === 'ArrowRight') apriLista(false);   // l'elenco e' a destra: si chiude con ▶ o Indietro
     else return false;
     disegnaLista(); return true;
   }
