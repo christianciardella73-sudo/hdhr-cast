@@ -101,7 +101,14 @@ let ctx = null;
 const attendi = ms => new Promise(r => setTimeout(r, ms));
 const due = n => String(n).padStart(2, '0');
 const hhmm = t => { const d = new Date(t); return due(d.getHours()) + ':' + due(d.getMinutes()); };
-function log(...a) { console.log('[HDHR]', ...a); }
+const registro = [];
+function log(...a) {
+  console.log('[HDHR]', ...a);
+  const riga = a.map(x => typeof x === 'string' ? x : JSON.stringify(x)).join(' ');
+  registro.push(riga); if (registro.length > 30) registro.shift();
+  // il telefono (e chi fa le prove) vede cosa succede sul televisore
+  try { if (ctx) ctx.sendCustomMessage(NS, undefined, { t: 'log', riga }); } catch (e) {}
+}
 
 let tAvviso = 0;
 function avviso(testo, ms = 3000) {
@@ -176,6 +183,7 @@ class Lettore {
         throw new Error('HTTP ' + r.status);
       } catch (e) {
         if (this.fermo || e.name === 'AbortError') throw new Error('fermo');
+        log('rete', e.message, url);
         if (i >= 5) throw e;
         await attendi(800);
       }
@@ -311,7 +319,7 @@ async function vai(i, percorso) {
     lettore = new Lettore(cfg.base + percorso);
     await lettore.avvia();
   } catch (e) {
-    log('vai', e.message);
+    log('vai', e.message, cfg.base, percorso || '');
     if (vai.ultimo === mio) attesa('Canale non disponibile (' + e.message + ')');
   }
 }
