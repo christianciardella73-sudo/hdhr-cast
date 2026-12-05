@@ -171,7 +171,7 @@ class Traccia {
 
 class Lettore {
   constructor(master) {
-    this.master = master; this.fermo = false; this.ctrl = new AbortController();
+    this.master = master; this.fermo = false; this.ctrl = new AbortController(); this.giri = 0;
   }
   async scarica(url, tipo) {
     for (let i = 0; ; i++) {
@@ -248,14 +248,16 @@ class Lettore {
       const vb = this.v.sb && this.v.sb.buffered, ab = this.a.sb && this.a.sb.buffered;
       if (!vb || !ab || !vb.length || !ab.length) {
         if (this.guasto) { this.fermo = true; onGuasto(this.guasto); return; }
+        if (++this.giri % 8 === 0) log('attesa: video', vb ? vb.length : '-', 'audio', ab ? ab.length : '-', 'pezzi', this.v.prossimo, this.a.prossimo);
         continue;
       }
       if (!partito) {
         const inizio = Math.max(vb.start(0), ab.start(0));
+        if (++this.giri % 8 === 0) log('attesa: video', vb.start(0).toFixed(2), vb.end(vb.length - 1).toFixed(2), '(' + vb.length + ') audio', ab.start(0).toFixed(2), ab.end(ab.length - 1).toFixed(2), '(' + ab.length + ')');
         if (Math.min(vb.end(vb.length - 1), ab.end(ab.length - 1)) - inizio < 2.5) continue;
         video.currentTime = inizio + 0.05;
         try { await video.play(); } catch (e) { log('play', e.message); }
-        partito = true; onPartito();
+        partito = true; onPartito(); log('partito da', inizio.toFixed(2), 'stato', video.readyState, video.paused ? 'fermo' : 'in onda');
         continue;
       }
       // salta i piccoli buchi tra un pezzo e l'altro (il lettore si fermerebbe li')
