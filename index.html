@@ -260,12 +260,18 @@ class Lettore {
       if (!partito) {
         const inizio = Math.max(vb.start(0), ab.start(0));
         if (++this.giri % 8 === 0) log('attesa: video', vb.start(0).toFixed(2), vb.end(vb.length - 1).toFixed(2), '(' + vb.length + ') audio', ab.start(0).toFixed(2), ab.end(ab.length - 1).toFixed(2), '(' + ab.length + ')');
-        if (Math.min(vb.end(vb.length - 1), ab.end(ab.length - 1)) - inizio < 2.5) continue;
+        if (Math.min(vb.end(vb.length - 1), ab.end(ab.length - 1)) - inizio < 3.5) continue;
         video.currentTime = inizio + 0.05;
         try { await video.play(); } catch (e) { log('play', e.message); }
         partito = true; onPartito(); log('partito da', inizio.toFixed(2), 'stato', video.readyState, video.paused ? 'fermo' : 'in onda');
         continue;
       }
+      // velocita': con il canale originale il televisore consuma la diretta un po' piu' in fretta di come arriva
+      // (~1 s ogni 100 s, misurato sul MIRA) e ogni tanto restava a secco: con poca scorta si rallenta del 3%
+      // (non si nota), con scorta sufficiente si torna a velocita' normale
+      const sv = this.v.scorta();
+      if (sv < 2.2 && video.playbackRate !== 0.97) { video.playbackRate = 0.97; log('rallento, scorta', sv.toFixed(1)); }
+      else if (sv > 4.5 && video.playbackRate !== 1) video.playbackRate = 1;
       // salta i piccoli buchi tra un pezzo e l'altro (il lettore si fermerebbe li')
       if (!video.paused && this.v.scorta() < 0.1) {
         for (let i = 0; i < vb.length; i++) if (vb.start(i) > video.currentTime && vb.start(i) - video.currentTime < 2) { video.currentTime = vb.start(i) + 0.02; break; }
